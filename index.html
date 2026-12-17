@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon appli Dys</title>
+<style>
+/* DESIGN : ta sœur peut changer les couleurs ici */
+:root { --fond:#ffffff; --texte:#1d2433; --bouton:#e8eefc; --accent:#2f55c7; --taille:18px; }
+body { margin:0; background:var(--fond); color:var(--texte); font-family:Verdana,sans-serif; font-size:var(--taille); line-height:1.7; }
+main { max-width:500px; margin:auto; padding:16px 16px 100px; }
+button, input, select { font:inherit; color:var(--texte); }
+button { display:block; width:100%; margin:10px 0; padding:14px; background:var(--bouton); border:2px solid transparent; border-radius:12px; cursor:pointer; }
+button:focus-visible { border-color:var(--accent); }
+nav { position:fixed; bottom:0; left:0; right:0; display:flex; gap:8px; padding:0 8px; background:var(--fond); border-top:2px solid var(--bouton); }
+</style>
+</head>
+<body>
+<main id="ecran"></main>
+<nav>
+  <button onclick="accueil()">A<br>Accueil</button>
+  <button onclick="profil()">P<br>Profil</button>
+  <button onclick="reglages()">R<br>Réglages</button>
+</nav>
+
+<script>
+// CONTENU : exos[niveau][exercice] = [question, [choix]] ; le PREMIER choix est la bonne réponse (mélangé à l'écran)
+const dys = [
+ { nom:"Dyslexie", info:"Un trouble qui rend la lecture difficile : reconnaître les mots demande plus d'effort.",
+   aide:"Écoute le texte avec le bouton et agrandis les lettres dans les réglages.",
+   exos:[[["Lequel est mal écrit ?", ["bateur", "batteur", "batterie", "battant"]], ["Remets les syllabes dans l'ordre : teur / di / na / or", ["ordinateur", "dinateuror", "ornadiateur"]], ["Quel mot obtient-on en lisant « sac » à l'envers ?", ["cas", "cac", "ças"]]], [["« Avant de sortir, ferme la fenêtre puis éteins la lumière. » Que fais-tu en premier ?", ["Fermer la fenêtre", "Éteindre la lumière", "Sortir"]], ["Quel mot est un intrus ?", ["trottoir", "hêtre", "chêne", "érable"]], ["« Il n'est pas rare qu'il arrive en retard. » Cela veut dire qu'il est…", ["souvent en retard", "rarement en retard", "toujours à l'heure"]]], [["« Léa est partie après Tom mais avant Sam. » Qui est parti en premier ?", ["Tom", "Léa", "Sam"]], ["« Bien qu'épuisé, il termina sa course. » Que s'est-il passé ?", ["Il a fini malgré la fatigue", "Il a abandonné", "Il n'était pas fatigué"]], ["« Aucun élève n'a oublié de rendre son devoir. » Donc…", ["tous l'ont rendu", "personne ne l'a rendu", "un seul l'a oublié"]]]] },
+ { nom:"Dysorthographie", info:"Un trouble qui rend l'orthographe difficile à apprendre et à utiliser.",
+   aide:"Utilise le micro du clavier de ton téléphone pour dicter.",
+   exos:[[["Quel mot est bien écrit ?", ["toujours", "toujour", "toujourt"]], ["Complète : ___ parti tôt.", ["Il s'est", "Il c'est", "Il ses"]], ["Quel pluriel est correct ?", ["des journaux", "des journals", "des journeaux"]]], [["Complète : les fleurs que j'ai ___.", ["cueillies", "cueilli", "cueillis"]], ["Complète : ___ tu as fait est bien.", ["Ce que", "Se que", "Ceux que"]], ["Quel mot est bien écrit ?", ["développement", "dévelopement", "développemment"]]], [["Complète : elles se sont ___ la main.", ["serré", "serrées", "serrés"]], ["Complète : ___ soient les difficultés, continue.", ["Quelles que", "Quelque", "Quel que"]], ["Quelle phrase est correcte ?", ["La robe qu'elle s'est offerte", "La robe qu'elle s'est offert", "La robe qu'elle c'est offerte"]]]] },
+ { nom:"Dyscalculie", info:"Un trouble qui rend les nombres et les calculs difficiles à comprendre.",
+   aide:"Compte avec des objets ou dessine des points.",
+   exos:[[["17 + 26 = ?", ["43", "33", "44"]], ["Quel nombre est le plus grand ?", ["0,8", "0,75", "0,099"]], ["Il est 14 h 45. Dans 30 minutes, il sera…", ["15 h 15", "14 h 75", "15 h 05"]]], [["Un article à 40 € est soldé à -25 %. Son prix ?", ["30 €", "15 €", "35 €"]], ["3/4 de 60 = ?", ["45", "40", "48"]], ["Un train part à 9 h 50 et arrive à 11 h 20. Durée ?", ["1 h 30", "1 h 70", "2 h 30"]]], [["Recette pour 4 : 300 g de farine. Pour 10 personnes ?", ["750 g", "600 g", "900 g"]], ["Un prix augmente de 10 % puis baisse de 10 %. Il est…", ["plus bas qu'au départ", "identique", "plus haut"]], ["À 80 km/h, combien de temps pour 200 km ?", ["2 h 30", "2 h 50", "2 h 20"]]]] },
+ { nom:"Dyspraxie", info:"Un trouble de la coordination : organiser et réaliser ses gestes est difficile.",
+   aide:"Découpe une tâche en petites étapes et fais-en une à la fois.",
+   exos:[[["Pour préparer un sac, le plus efficace est de…", ["faire une liste puis cocher", "prendre au hasard", "attendre le départ"]], ["Une flèche vers le haut tourne d'un quart de tour à droite. Elle pointe…", ["à droite", "à gauche", "en bas"]], ["Pour envoyer une lettre, après l'avoir écrite, tu…", ["la mets dans l'enveloppe", "colles le timbre sur la feuille", "la postes ouverte"]]], [["Tu regardes vers le nord et tu tournes deux fois à droite. Tu regardes vers…", ["le sud", "l'ouest", "l'est"]], ["Cours à 9 h, 30 min de trajet, 45 min pour te préparer. Lever au plus tard à…", ["7 h 45", "8 h 15", "7 h 30"]], ["Tâches : laver, étendre, plier. Quel ordre ?", ["laver, étendre, plier", "étendre, laver, plier", "laver, plier, étendre"]]], [["Le riz cuit 20 min, la sauce 10 min. Pour finir ensemble, tu lances la sauce…", ["10 min après le riz", "10 min avant le riz", "20 min après le riz"]], ["Face à toi, une personne lève sa main droite. Tu la vois…", ["à ta gauche", "à ta droite", "au milieu"]], ["A avant B, C après B, D avant A. Quel ordre ?", ["D, A, B, C", "A, D, B, C", "D, B, A, C"]]]] },
+ { nom:"Dysgraphie", info:"Un trouble qui rend l'écriture à la main lente, fatigante ou peu lisible.",
+   aide:"Tape au clavier ou dicte, et demande plus de temps.",
+   exos:[[["Pour prendre des notes vite, le mieux est…", ["des mots-clés", "tout recopier", "ne rien noter"]], ["Quelle abréviation veut dire « beaucoup » ?", ["bcp", "bc", "bp"]], ["Ta main se crispe. Que fais-tu ?", ["Une courte pause", "Tu serres plus fort", "Tu accélères"]]], [["« La réunion de lundi est déplacée à mardi 15 h. » Meilleure note ?", ["Réu → mar 15 h", "Réunion lundi", "Mardi"]], ["Pour organiser des idées avant de rédiger, on peut…", ["faire une carte mentale", "écrire directement au propre", "commencer par la fin"]], ["Quel aménagement aide le plus à un examen ?", ["Ordinateur ou temps en plus", "Écrire plus petit", "Moins de pauses"]]], [["Dans un plan, que mets-tu avant les détails ?", ["Les idées principales", "Les exemples", "La conclusion rédigée"]], ["« Le musée ouvre tous les jours sauf le mardi, de 10 h à 18 h. » Meilleure note ?", ["Musée 10-18 h, fermé mar", "Musée mardi 10-18 h", "Musée tous les jours"]], ["Quel outil transforme la voix en texte ?", ["La dictée vocale", "La synthèse vocale", "Le correcteur"]]]] },
+ { nom:"Dysphasie", info:"Un trouble du langage oral : comprendre ou s'exprimer en parlant est difficile.",
+   aide:"Demande des phrases courtes, des images ou des gestes.",
+   exos:[[["Quel mot désigne une catégorie ?", ["outil", "marteau", "scie"]], ["Le contraire de « généreux » ?", ["avare", "gentil", "riche"]], ["Quelle phrase est bien construite ?", ["Je lui ai donné le livre", "Je le lui livre donné ai", "Lui je donné livre"]]], [["« Tu peux fermer la porte ? » C'est surtout…", ["une demande", "une question sur tes forces", "un ordre de partir"]], ["Complète : je voulais venir, ___ j'étais malade.", ["mais", "donc", "car si"]], ["« Coup de main » veut dire…", ["une aide", "une gifle", "un salut"]]], [["« Il tombe des cordes. » Cela veut dire…", ["il pleut très fort", "des cordes chutent", "il fait du vent"]], ["Complète : ___ il pleuve, nous sortirons.", ["Bien qu'", "Même s'", "Parce qu'"]], ["Quel synonyme de « cependant » ?", ["néanmoins", "ainsi", "puisque"]]]] }
+];
+
+const ecran = document.getElementById("ecran");
+let score = Number(localStorage.getItem("score") || 0);
+let jeu, minuteur;
+
+const longues = [
+ "Dyslexie : un trouble durable de la lecture. Le cerveau met plus de temps à relier les lettres aux sons. Exemples : confondre b et d (« bol » lu « dol ») ou p et q, inverser des lettres (« or » lu « ro »), sauter des lignes. Lire fatigue vite. Cela ne dit rien de l'intelligence.",
+ "Dysorthographie : un trouble durable de l'orthographe, souvent lié à la dyslexie. Exemples : écrire « dateau » pour « bateau » (b et d), « cadeau » écrit « gadeau », coller des mots (« lécole »), confondre « a » et « à ». Une règle connue peut être oubliée au moment d'écrire.",
+ "Dyscalculie : un trouble durable des nombres. Exemples : lire 52 au lieu de 25, mal estimer quelle quantité est la plus grande, avoir du mal à retenir les tables, à lire l'heure ou à rendre la monnaie.",
+ "Dyspraxie : un trouble de la coordination des gestes. Exemples : boutonner, lacer, découper ou tracer à la règle demande un gros effort. Se repérer dans l'espace ou organiser ses affaires peut aussi être difficile.",
+ "Dysgraphie : un trouble du geste d'écriture. Exemples : lettres de tailles inégales, mots qui montent ou descendent, douleur à la main, lenteur pour copier. Le clavier ou la dictée vocale aident.",
+ "Dysphasie : un trouble durable du langage oral. Exemples : chercher ses mots, mélanger l'ordre dans une phrase, mal comprendre une longue consigne ou une expression imagée. Des phrases courtes et des images aident."
+];
+
+// Orthographe : [règle, choix, phrases avec la bonne réponse entre crochets]
+const ortho = [
+ ["ces = ceux-là ; ses = les siens ; c'est = cela est ; s'est = verbe avec « se ».", ["ces","ses","c'est","s'est"],
+  ["Il [s'est] levé tôt.","[C'est] une belle idée.","Paul range [ses] propres affaires.","Regarde [ces] nuages là-bas.","Elle [s'est] trompée.","[C'est] moi.","Il promène [ses] deux chiens à lui.","[Ces] arbres-là sont vieux.","Le chat [s'est] caché.","Je crois que [c'est] fini."]],
+ ["« er » si on peut dire « vendre » ; « é » si on peut dire « vendu » ; « ez » avec « vous ».", ["chanter","chanté","chantez"],
+  ["Il va [chanter].","J'ai [chanté].","Vous [chantez] bien.","Sans [chanter], il part.","Elle a beaucoup [chanté].","Tu dois [chanter].","[Chantez] avec moi !","Il a fini de [chanter].","Nous avons [chanté] hier.","Pour bien [chanter], respire."]],
+ ["quel(le)(s) accompagne un nom ; qu'elle(s) peut se remplacer par « qu'il(s) ».", ["quel","quelle","qu'elle","quelles"],
+  ["Je veux [qu'elle] vienne.","[Quelle] heure est-il ?","[Quel] courage !","Il faut [qu'elle] dorme.","[Quelles] belles fleurs !","Je sais [qu'elle] ment.","[Quelle] est ta couleur ?","[Quel] est ton nom ?","Dis-moi [quelles] chaussures tu veux.","Le gâteau [qu'elle] a fait."]],
+ ["Avec « avoir », le participe s'accorde avec le complément direct seulement s'il est placé avant.", ["mangé","mangée","mangés","mangées"],
+  ["J'ai [mangé] une pomme.","La pomme que j'ai [mangée].","Les fruits que tu as [mangés].","Elles ont [mangé].","Les fraises, je les ai [mangées].","Il a [mangé] des cerises.","Quelle tarte as-tu [mangée] ?","Les biscuits qu'il a [mangés].","Nous avons [mangé] trop vite.","Les crêpes que nous avons [mangées]."]],
+ ["Verbe pronominal : on accorde si « se » est complément direct. Pas d'accord si le complément direct suit le verbe, ou si « se » veut dire « à soi / à l'autre ».", ["lavé","lavée","lavés","lavées"],
+  ["Elle s'est [lavée].","Elle s'est [lavé] les mains.","Ils se sont [lavés].","Elles se sont [lavé] les cheveux.","Elles se sont [lavées].","Il s'est [lavé].","Les mains qu'elle s'est [lavées].","Ils se sont [lavé] le visage.","La jupe qu'elle a [lavée].","Les pulls qu'il a [lavés]."]]
+];
+
+const mots = ["brouillard","bibliothèque","quadrupède","débordement","probablement","imprudent","subdivision","parapluie","équilibre","abondance"];
+const h = n => Math.floor(Math.random() * n);
+const mele = t => [...t].sort(() => Math.random() - 0.5);
+
+function variante(m) {
+  const miroir = {b:"d",d:"b",p:"q",q:"p",u:"n",n:"u"};
+  const t = [...m];
+  const k = 1 + h(t.length - 2);
+  if (miroir[t[k]] && Math.random() < 0.6) t[k] = miroir[t[k]];
+  else [t[k], t[k+1]] = [t[k+1], t[k]];
+  return t.join("");
+}
+
+function creer(i,n) {
+  if (i === 0) return mele(mots).map(m => {
+    const faux = new Set();
+    while (faux.size < 2 + Math.min(n,3)) { const v = variante(m); if (v !== m) faux.add(v); }
+    return {flash:m, temps:2500 - n*350, q:"Quel mot as-tu vu ?", ok:m, faux:[...faux], pk:`Le mot était « ${m} ». Découpe-le en petits morceaux et suis-le du doigt.`};
+  });
+  if (i === 1) {
+    const [regle, choix, phrases] = ortho[n];
+    return mele(phrases).map(p => {
+      const ok = p.match(/\[(.+)\]/)[1];
+      const bon = ok[0].toLowerCase() + ok.slice(1);
+      const liste = choix.map(c => ok !== bon ? c[0].toUpperCase() + c.slice(1) : c);
+      return {q:p.replace(/\[.+\]/, "___"), ok, faux:liste.filter(c => c !== ok), pk:regle};
+    });
+  }
+  if (i === 2) return Array.from({length:10}, () => {
+    let q, r, pk;
+    const a = 12 + h(80), b = 12 + h(80);
+    if (n === 0) { q = `${a} + ${b} - 9`; r = a+b-9; pk = `${a} + ${b} = ${a+b}, puis on enlève 9.`; }
+    if (n === 1) { const c = 6 + h(4); q = `${a} × ${c}`; r = a*c; pk = `On découpe : ${a-a%10} × ${c} + ${a%10} × ${c}.`; }
+    if (n === 2) { const p = 20*(2+h(20)), t = [15,25,35][h(3)]; q = `${p} € avec -${t} %. Prix final ?`; r = p*(100-t)/100; pk = `La remise vaut ${p*t/100} € ; on la retire de ${p} €.`; }
+    if (n === 3) { const u = 25*(3+h(6)), x = 6+h(9); q = `4 parts demandent ${4*u} g. Et ${x} parts ?`; r = u*x; pk = `1 part = ${u} g, donc ${x} parts = ${x} × ${u}.`; }
+    if (n === 4) { const p = 100*(2+h(8)); q = `${p} € augmente de 20 %, puis baisse de 25 %. Prix ?`; r = p*0.9; pk = `D'abord ${p*1.2} €, puis on retire un quart.`; }
+    return {q, ok:String(r), faux:[r+10, r-10, r+2].map(String), pk};
+  });
+  return mele(dys[i].exos.flat()).map(([q,c]) => ({q, ok:c[0], faux:c.slice(1), pk:"Relis la question et compare chaque choix."}));
+}
+
+function afficher(html) { clearTimeout(minuteur); speechSynthesis.cancel(); ecran.innerHTML = html; scrollTo(0,0); }
+function accueil() {
+  afficher("<h1>Choisis un dys</h1>" + dys.map((d,i) => `<button onclick="page(${i})">${d.nom}</button>`).join(""));
+}
+const debloque = i => Number(localStorage.getItem("niv" + i) || 0);
+
+function page(i) {
+  const nb = i < 3 ? 5 : 1;
+  let boutons = "";
+  for (let n = 0; n < nb; n++)
+    boutons += `<button onclick="demarrer(${i},${n})" ${n > debloque(i) ? "disabled style='opacity:.4'" : ""}>${n > debloque(i) ? "🔒" : "⭐"} Niveau ${n+1}</button>`;
+  afficher(`<h1>${dys[i].nom}</h1><p id="info">${longues[i]}</p><button onclick="lire()">Écouter</button><h2>Assistance</h2><p>${dys[i].aide}</p><h2>Exercices</h2>${boutons}`);
+}
+function lire() {
+  const m = new SpeechSynthesisUtterance(document.getElementById("info").textContent);
+  m.lang = "fr-FR";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(m);
+}
+
+function demarrer(i,n) { jeu = {i, n, k:0, vies:3, liste:creer(i,n)}; question(); }
+
+function question() {
+  const e = jeu.liste[jeu.k];
+  afficher(`<p>${"<3".repeat(jeu.vies)} · ${jeu.k+1} / ${jeu.liste.length}</p><progress value="${jeu.k}" max="${jeu.liste.length}" style="width:100%"></progress><h2 id="q"></h2><div id="choix"></div><button onclick="page(${jeu.i})">Quitter</button>`);
+  const titre = document.getElementById("q");
+  const montrer = () => {
+    titre.textContent = e.q;
+    mele([e.ok, ...e.faux]).forEach(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.onclick = () => repondre(c === e.ok);
+      document.getElementById("choix").appendChild(b);
+    });
+  };
+  if (e.flash) { titre.textContent = e.flash; minuteur = setTimeout(montrer, e.temps); }
+  else montrer();
+}
+
+function repondre(juste) {
+  const e = jeu.liste[jeu.k];
+  if (juste) {
+    score++; localStorage.setItem("score", score);
+    jeu.k++;
+    if (jeu.k < jeu.liste.length) return question();
+    localStorage.setItem("niv" + jeu.i, Math.max(debloque(jeu.i), jeu.n + 1));
+    return afficher(`<h1> Niveau réussi !</h1><button onclick="page(${jeu.i})">Continuer</button>`);
+  }
+  jeu.vies--;
+  afficher(`<h1>Raté</h1><p>La bonne réponse : <b>${e.ok}</b></p><p>${e.pk}</p>` +
+    (jeu.vies ? `<p>Il te reste ${"<3".repeat(jeu.vies)}</p><button onclick="question()">Refaire</button>`
+              : `<p>Plus de vies.</p><button onclick="demarrer(${jeu.i},${jeu.n})">Recommencer le niveau</button>`));
+}
+
+function profil() {
+  afficher(`<h1>Mon profil</h1>
+    <label>Mon prénom <input id="prenom" oninput="localStorage.setItem('prenom', this.value)"></label>
+    <p>Bonnes réponses : ${score}</p>`);
+  document.getElementById("prenom").value = localStorage.getItem("prenom") || "";
+}
+
+function reglages() {
+  afficher(`<h1>Réglages</h1>
+    <button onclick="taille('18px')">Texte normal</button>
+    <button onclick="taille('22px')">Texte grand</button>
+    <button onclick="taille('26px')">Texte très grand</button>`);
+}
+
+function taille(t) {
+  document.documentElement.style.setProperty("--taille", t);
+  localStorage.setItem("taille", t);
+}
+
+taille(localStorage.getItem("taille") || "18px");
+accueil();
+</script>
+</body>
+</html>
