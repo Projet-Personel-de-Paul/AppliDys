@@ -138,7 +138,7 @@ function demarrer(i,n) { jeu = {i, n, k:0, vies:3, liste:creer(i,n)}; question()
 
 function question() {
   const e = jeu.liste[jeu.k];
-  afficher(`<p>${"<3".repeat(jeu.vies)} · ${jeu.k+1} / ${jeu.liste.length}</p><progress value="${jeu.k}" max="${jeu.liste.length}" style="width:100%"></progress><h2 id="q"></h2><div id="choix"></div><button onclick="page(${jeu.i})">Quitter</button>`);
+  afficher(`<p>${"❤️".repeat(jeu.vies)} · ${jeu.k+1} / ${jeu.liste.length}</p><progress value="${jeu.k}" max="${jeu.liste.length}" style="width:100%"></progress><h2 id="q"></h2><div id="choix"></div><button onclick="page(${jeu.i})">Quitter</button>`);
   const titre = document.getElementById("q");
   const montrer = () => {
     titre.textContent = e.q;
@@ -164,7 +164,7 @@ function repondre(juste) {
   }
   jeu.vies--;
   afficher(`<h1>Raté</h1><p>La bonne réponse : <b>${e.ok}</b></p><p>${e.pk}</p>` +
-    (jeu.vies ? `<p>Il te reste ${"<3".repeat(jeu.vies)}</p><button onclick="question()">Refaire</button>`
+    (jeu.vies ? `<p>Il te reste ${"❤️".repeat(jeu.vies)}</p><button onclick="question()">Refaire</button>`
               : `<p>Plus de vies.</p><button onclick="demarrer(${jeu.i},${jeu.n})">Recommencer le niveau</button>`));
 }
 
